@@ -9,6 +9,7 @@ import ContributionGraph from '../components/ContributionGraph.astro';
 import ProofPoints from '../components/ProofPoints.astro';
 import MainStack from '../components/MainStack.astro';
 import { PERSON_JOB_TITLE, HERO_STACK, SOCIAL_LINKS } from '../consts';
+import { sortChangelogEntries } from '../utils/changelog';
 
 const linkedIn = SOCIAL_LINKS.find((link) => link.label === 'LinkedIn')!;
 
@@ -19,9 +20,7 @@ const featuredProjects = allProjects
   .sort((a, b) => a.data.order - b.data.order);
 
 const allChangelog = await getCollection('changelog', ({ data }) => !data.draft);
-const latestEntries = allChangelog
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const latestEntries = sortChangelogEntries(allChangelog).slice(0, 3);
 
 const experiences = [
   {
@@ -154,13 +153,14 @@ const experiences = [
     </div>
     <div class="mt-4 space-y-8 border-l border-border pl-2">
       {
-        latestEntries.map((entry) => (
+        latestEntries.map((entry, idx) => (
           <ChangelogEntry
             slug={entry.id}
             title={entry.data.title}
             date={entry.data.date}
             category={entry.data.category}
             summary={entry.data.summary}
+            isLatest={idx === 0}
           />
         ))
       }

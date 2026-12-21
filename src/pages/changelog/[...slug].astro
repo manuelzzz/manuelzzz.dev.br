@@ -1,16 +1,18 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ChangelogEntryLayout from '../../layouts/ChangelogEntryLayout.astro';
+import { sortChangelogEntries } from '../../utils/changelog';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('changelog', ({ data }) => !data.draft);
+  const entries = sortChangelogEntries(await getCollection('changelog', ({ data }) => !data.draft));
+  const latestSlug = entries[0]?.id;
   return entries.map((entry) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry, isLatest: entry.id === latestSlug },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, isLatest } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
 
@@ -21,6 +23,7 @@ const { Content, headings } = await render(entry);
   summary={entry.data.summary}
   tags={entry.data.tags}
   headings={headings}
+  isLatest={isLatest}
 >
   <Content />
 </ChangelogEntryLayout>

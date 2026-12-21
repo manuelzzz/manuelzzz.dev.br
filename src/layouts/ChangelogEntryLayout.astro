@@ -17,9 +17,10 @@ interface Props {
   summary: string;
   tags?: string[];
   headings: Heading[];
+  isLatest?: boolean;
 }
 
-const { title, date, category, summary, tags = [], headings } = Astro.props;
+const { title, date, category, summary, tags = [], headings, isLatest = false } = Astro.props;
 const formattedDate = date.toISOString().slice(0, 10);
 const entryUrl = new URL(Astro.url.pathname, Astro.site).toString();
 
@@ -44,6 +45,14 @@ const blogPostingJsonLd = {
   <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
     <time datetime={formattedDate}>{formattedDate}</time>
     <CategoryBadge category={category} />
+    {
+      isLatest && (
+        <span class="inline-flex items-center gap-1 rounded border border-accent-teal/50 bg-accent-teal/15 px-2 py-0.5 font-mono text-xs text-accent-teal">
+          <span class="h-1.5 w-1.5 rounded-full bg-accent-teal" aria-hidden="true"></span>
+          última publicação
+        </span>
+      )
+    }
   </div>
   <h1 class="mt-2 font-heading text-2xl text-fg">{title}</h1>
   <TableOfContents headings={headings} />

@@ -7,17 +7,33 @@ interface Props {
   date: Date;
   category: string;
   summary: string;
+  isLatest?: boolean;
 }
 
-const { slug, title, date, category, summary } = Astro.props;
+const { slug, title, date, category, summary, isLatest = false } = Astro.props;
 const formattedDate = date.toISOString().slice(0, 10);
+const formattedMonth = formattedDate.slice(0, 7);
 ---
 
-<article class="relative pl-6">
+<article
+  class="relative pl-6"
+  data-changelog-entry
+  data-category={category}
+  data-date={formattedDate}
+  data-month={formattedMonth}
+>
   <span class="absolute left-0 top-2 h-2 w-2 rounded-full bg-accent-teal"></span>
   <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
     <time datetime={formattedDate}>{formattedDate}</time>
     <CategoryBadge category={category} />
+    {
+      isLatest && (
+        <span class="inline-flex items-center gap-1 rounded border border-accent-teal/50 bg-accent-teal/15 px-2 py-0.5 font-mono text-xs text-accent-teal">
+          <span class="h-1.5 w-1.5 rounded-full bg-accent-teal" aria-hidden="true"></span>
+          última publicação
+        </span>
+      )
+    }
   </div>
   <h3 class="mt-1 font-heading text-base text-fg">
     <a href={`/changelog/${slug}`} class="hover:text-accent-teal">{title}</a>

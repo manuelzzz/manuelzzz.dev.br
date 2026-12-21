@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Timeline from '../../../components/Timeline.astro';
 import { CATEGORY_LABELS } from '../../../consts';
+import { sortChangelogEntries } from '../../../utils/changelog';
 
 export async function getStaticPaths() {
   return Object.keys(CATEGORY_LABELS).map((category) => ({
@@ -11,9 +12,9 @@ export async function getStaticPaths() {
 }
 
 const { category } = Astro.params;
-const entries = (await getCollection('changelog', ({ data }) => !data.draft && data.category === category)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+const allEntries = sortChangelogEntries(await getCollection('changelog', ({ data }) => !data.draft));
+const latestSlug = allEntries[0]?.id;
+const entries = allEntries.filter((entry) => entry.data.category === category);
 ---
 
 <BaseLayout
@@ -26,7 +27,7 @@ const entries = (await getCollection('changelog', ({ data }) => !data.draft && d
   {
     entries.length > 0 ? (
       <div class="mt-8">
-        <Timeline entries={entries} />
+        <Timeline entries={entries} latestSlug={latestSlug} />
       </div>
     ) : (
       <p class="mt-8 text-fg-muted">Nenhuma entrada nessa categoria ainda.</p>
