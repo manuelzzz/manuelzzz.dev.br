@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import { SITE_TITLE } from '../../consts';
 
 const projects = (await getCollection('projects')).sort((a, b) => {
   const aActive = a.data.status === 'ativo';
@@ -9,11 +10,29 @@ const projects = (await getCollection('projects')).sort((a, b) => {
   if (aActive !== bActive) return aActive ? -1 : 1;
   return a.data.order - b.data.order;
 });
+
+const softwareJsonLd = projects
+  .filter((project) => Boolean(project.data.repoUrl))
+  .map((project) => ({
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: project.data.title,
+    description: project.data.description,
+    programmingLanguage: project.data.stack,
+    codeRepository: project.data.repoUrl,
+    ...(project.data.liveUrl ? { url: project.data.liveUrl } : {}),
+    author: {
+      '@type': 'Person',
+      name: SITE_TITLE,
+      url: Astro.site?.toString(),
+    },
+  }));
 ---
 
 <BaseLayout
   title="projects"
   description="Projetos pessoais e contribuições open-source de Manuel Santos Souza — Flutter, React Native, TypeScript e mais."
+  jsonLd={softwareJsonLd}
 >
   <h1 class="font-heading text-2xl text-fg">projetos</h1>
   <p class="mt-2 text-fg-muted">Projetos pessoais e contribuições em que venho trabalhando.</p>

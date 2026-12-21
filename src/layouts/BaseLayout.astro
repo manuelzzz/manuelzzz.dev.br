@@ -9,9 +9,10 @@ interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description = SITE_DESCRIPTION, type = 'website' } = Astro.props;
+const { title, description = SITE_DESCRIPTION, type = 'website', jsonLd } = Astro.props;
 const siteTitleWithHandle = `${SITE_TITLE} (${SITE_HANDLE})`;
 const pageTitle = title
   ? `${title} — ${siteTitleWithHandle}`
@@ -25,10 +26,21 @@ const personJsonLd = {
   alternateName: SITE_HANDLE,
   url: Astro.site?.toString(),
   jobTitle: PERSON_JOB_TITLE,
+  description: SITE_DESCRIPTION,
+  knowsAbout: ['Flutter', 'Dart', 'React Native', 'TypeScript', 'React', 'Go', 'CI/CD', 'Mobile Engineering'],
+  knowsLanguage: ['Portuguese', 'English'],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Natal',
+    addressRegion: 'RN',
+    addressCountry: 'BR',
+  },
   sameAs: SOCIAL_LINKS.filter((link) => !link.href.startsWith('/') && !link.href.startsWith('mailto:')).map(
     (link) => link.href,
   ),
 };
+
+const extraJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
@@ -51,6 +63,7 @@ const personJsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} — changelog`} href="/changelog/rss.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
     <title>{pageTitle}</title>
 
     <meta property="og:title" content={pageTitle} />
@@ -65,6 +78,7 @@ const personJsonLd = {
     <meta name="twitter:description" content={description} />
 
     <script type="application/ld+json" is:inline set:html={JSON.stringify(personJsonLd)} />
+    {extraJsonLd.map((schema) => <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />)}
   </head>
   <body class="flex min-h-screen flex-col bg-bg text-fg antialiased">
     <SiteHeader />

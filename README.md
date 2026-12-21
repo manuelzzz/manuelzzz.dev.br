@@ -25,6 +25,9 @@ npm run dev
 Para publicar uma nova entrada de changelog ou projeto, basta adicionar o arquivo Markdown e dar
 push — o deploy é automático.
 
+O site também expõe `/llms.txt` (`src/pages/llms.txt.ts`), um resumo estático em Markdown com
+projetos, changelog publicado e página `/now` para consumo por IAs e ferramentas.
+
 ## Build & deploy
 
 ```sh

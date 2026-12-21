@@ -1,23 +1,23 @@
 export const SITE_TITLE = 'Manuel Santos Souza';
 export const SITE_HANDLE = 'manuelzzz';
 export const SITE_DESCRIPTION =
-  'Portfólio e changelog técnico de Manuel Santos Souza — projetos, aprendizados e progresso em open-source.';
+  'Portfólio e changelog técnico de Manuel Santos Souza — Mobile Engineer com visão de produto (Flutter, React Native, TypeScript, React) e projetos open-source.';
 
-export const PERSON_JOB_TITLE = 'Desenvolvedor Mobile & Frontend';
+export const PERSON_JOB_TITLE = 'Mobile Engineer (Flutter & React Native)';
 
 export const HERO_STACK = ['Flutter', 'React Native', 'Expo', 'React', 'TypeScript', 'Swift'];
 
 export const PROOF_POINTS = [
-  { label: 'downloads', value: '+140 mil' },
+  { label: 'downloads', value: '+100 mil' },
   { label: 'usuários', value: '+15 mil' },
-  { label: 'apps Flutter em produção', value: '+10' },
+  { label: 'apps Flutter em produção', value: '7+ apps' },
   { label: 'projetos open-source ativos', value: '4' },
 ] as const;
 
 export const MAIN_STACK = [
   { group: 'Mobile & Native', items: ['Flutter', 'Dart', 'React Native', 'Expo', 'Swift', 'UIKit', 'SwiftUI'] },
-  { group: 'Backend', items: ['Java', 'Spring', 'Go', 'PostgreSQL', 'REST APIs', 'GraphQL'] },
-  { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Jaspr', 'Tailwind CSS'] },
+  { group: 'Backend', items: ['Go', 'Java', 'Spring', 'PostgreSQL', 'Firebase', 'REST APIs'] },
+  { group: 'Frontend', items: ['React', 'TypeScript', 'JavaScript', 'Vite', 'Tailwind CSS'] },
   {
     group: 'Engineering & Ops',
     items: ['TDD', 'Clean Architecture', 'CI/CD', 'Docker', 'GitHub Actions', 'GitLab CI/CD', 'Git'],
@@ -107,8 +107,10 @@ export const TECH_ICONS: Record<string, string> = {
   Astro: 'simple-icons:astro',
   Starlight: 'simple-icons:astro',
   'Tailwind CSS': 'simple-icons:tailwindcss',
+  Vite: 'simple-icons:vite',
   Go: 'simple-icons:go',
   PostgreSQL: 'simple-icons:postgresql',
+  Firebase: 'simple-icons:firebase',
   'Prisma ORM': 'simple-icons:prisma',
   Markdown: 'simple-icons:markdown',
 };
@@ -145,8 +147,10 @@ export const TECH_COLORS: Record<string, string> = {
   Astro: '#bc52ee',
   Starlight: '#bc52ee',
   'Tailwind CSS': '#06b6d4',
+  Vite: '#646cff',
   Go: '#00add8',
   PostgreSQL: '#4169e1',
+  Firebase: '#dd2c00',
   'Prisma ORM': '#2d3748',
   Markdown: 'var(--color-fg)',
 };

@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import CategoryBadge from '../components/CategoryBadge.astro';
 import TableOfContents from '../components/TableOfContents.astro';
+import { SITE_TITLE } from '../consts';
 
 interface Heading {
   depth: number;
@@ -14,14 +15,31 @@ interface Props {
   date: Date;
   category: string;
   summary: string;
+  tags?: string[];
   headings: Heading[];
 }
 
-const { title, date, category, summary, headings } = Astro.props;
+const { title, date, category, summary, tags = [], headings } = Astro.props;
 const formattedDate = date.toISOString().slice(0, 10);
+const entryUrl = new URL(Astro.url.pathname, Astro.site).toString();
+
+const blogPostingJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  datePublished: date.toISOString(),
+  description: summary,
+  keywords: tags,
+  author: {
+    '@type': 'Person',
+    name: SITE_TITLE,
+    url: Astro.site?.toString(),
+  },
+  url: entryUrl,
+};
 ---
 
-<BaseLayout title={title} description={summary} type="article">
+<BaseLayout title={title} description={summary} type="article" jsonLd={blogPostingJsonLd}>
   <a href="/changelog" class="font-mono text-xs text-fg-muted hover:text-accent-teal">&larr; changelog</a>
   <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs text-fg-muted">
     <time datetime={formattedDate}>{formattedDate}</time>
