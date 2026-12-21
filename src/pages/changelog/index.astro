@@ -12,11 +12,20 @@ const latestSlug = entries[0]?.id;
 const categories = Object.keys(CATEGORY_LABELS);
 
 const MONTH_NAMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const yearCounts = new Map<string, number>();
 const monthCounts = new Map<string, number>();
+
 for (const entry of entries) {
-  const monthKey = entry.data.date.toISOString().slice(0, 7);
+  const iso = entry.data.date.toISOString().slice(0, 10);
+  const year = iso.slice(0, 4);
+  const monthKey = iso.slice(0, 7);
+  yearCounts.set(year, (yearCounts.get(year) ?? 0) + 1);
   monthCounts.set(monthKey, (monthCounts.get(monthKey) ?? 0) + 1);
 }
+
+const availableYears = Array.from(yearCounts.entries())
+  .sort((a, b) => b[0].localeCompare(a[0]))
+  .map(([value, count]) => ({ value, count }));
 
 const availableMonths = Array.from(monthCounts.entries())
   .sort((a, b) => b[0].localeCompare(a[0]))
@@ -25,7 +34,9 @@ const availableMonths = Array.from(monthCounts.entries())
     const monthLabel = MONTH_NAMES[Number(monthStr) - 1] ?? monthStr;
     return {
       value,
-      label: `${monthLabel} ${year} (${count})`,
+      year,
+      label: `${monthLabel} ${year}`,
+      count,
     };
   });
 ---
@@ -41,13 +52,14 @@ const availableMonths = Array.from(monthCounts.entries())
     <ChangelogActivityGraph entries={entries} />
   </div>
 
-  <section class="mt-6 space-y-3 rounded border border-border bg-bg-raised p-4" aria-label="Filtros do changelog">
-    <div class="flex flex-wrap items-center gap-2">
+  <section class="mt-6 space-y-2.5" aria-label="Filtros do changelog">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 font-mono text-xs text-fg-muted">categoria:</span>
       <button
         type="button"
         data-filter-category=""
         aria-pressed="true"
-        class="inline-flex cursor-pointer items-center gap-1 rounded border border-accent-teal/60 bg-accent-teal/15 px-2 py-0.5 font-mono text-xs text-accent-teal transition-colors"
+        class="inline-flex cursor-pointer items-center gap-1 rounded border border-accent-teal/50 bg-accent-teal/15 px-2 py-0.5 font-mono text-xs text-accent-teal transition-colors"
       >
         todas
       </button>
@@ -61,7 +73,7 @@ const availableMonths = Array.from(monthCounts.entries())
               data-filter-category={category}
               data-active-classes={colorClasses}
               aria-pressed="false"
-              class="inline-flex cursor-pointer items-center gap-1 rounded border border-border bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
+              class="inline-flex cursor-pointer items-center gap-1 rounded border border-border px-2 py-0.5 font-mono text-xs text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
             >
               {icon && <Icon name={icon} class="h-3 w-3" />}
               {CATEGORY_LABELS[category]}
@@ -71,47 +83,78 @@ const availableMonths = Array.from(monthCounts.entries())
       }
     </div>
 
-    <div class="flex flex-wrap items-center gap-3 border-t border-border pt-3 font-mono text-xs text-fg-muted">
-      <label class="flex items-center gap-1.5">
-        <span>mês</span>
-        <select
-          id="filter-month"
-          class="rounded border border-border bg-bg px-2 py-1 text-fg focus:border-accent-teal focus:outline-none"
-        >
-          <option value="">todos</option>
-          {availableMonths.map((m) => <option value={m.value}>{m.label}</option>)}
-        </select>
-      </label>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 font-mono text-xs text-fg-muted">ano:</span>
+      <button
+        type="button"
+        data-filter-year=""
+        aria-pressed="true"
+        class="inline-flex cursor-pointer items-center rounded border border-accent-teal/50 bg-accent-teal/15 px-2 py-0.5 font-mono text-xs text-accent-teal transition-colors"
+      >
+        todos
+      </button>
+      {
+        availableYears.map((y) => (
+          <button
+            type="button"
+            data-filter-year={y.value}
+            aria-pressed="false"
+            class="inline-flex cursor-pointer items-center gap-1 rounded border border-border px-2 py-0.5 font-mono text-xs text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
+          >
+            <span>{y.value}</span>
+            <span class="opacity-60">({y.count})</span>
+          </button>
+        ))
+      }
+    </div>
 
-      <label class="flex items-center gap-1.5">
-        <span>de</span>
-        <input
-          type="date"
-          id="filter-from"
-          class="rounded border border-border bg-bg px-2 py-1 text-fg focus:border-accent-teal focus:outline-none"
-        />
-      </label>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 font-mono text-xs text-fg-muted">mês:</span>
+      <button
+        type="button"
+        data-filter-month=""
+        aria-pressed="true"
+        class="inline-flex cursor-pointer items-center rounded border border-accent-teal/50 bg-accent-teal/15 px-2 py-0.5 font-mono text-xs text-accent-teal transition-colors"
+      >
+        todos
+      </button>
+      {
+        availableMonths.map((m) => (
+          <button
+            type="button"
+            data-filter-month={m.value}
+            data-month-year={m.year}
+            aria-pressed="false"
+            class="inline-flex cursor-pointer items-center gap-1 rounded border border-border px-2 py-0.5 font-mono text-xs text-fg-muted transition-colors hover:border-fg-muted hover:text-fg"
+          >
+            <span>{m.label}</span>
+            <span class="opacity-60">({m.count})</span>
+          </button>
+        ))
+      }
+    </div>
 
-      <label class="flex items-center gap-1.5">
-        <span>até</span>
-        <input
-          type="date"
-          id="filter-to"
-          class="rounded border border-border bg-bg px-2 py-1 text-fg focus:border-accent-teal focus:outline-none"
-        />
-      </label>
+    <div class="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-fg-muted">
+      <span id="filter-count">
+        mostrando {entries.length} de {entries.length} {entries.length === 1 ? 'publicação' : 'publicações'}
+      </span>
+
+      <button
+        type="button"
+        id="filter-day-chip"
+        class="hidden cursor-pointer items-center gap-1 rounded border border-accent-teal/50 bg-accent-teal/15 px-2 py-0.5 text-accent-teal transition-colors hover:bg-accent-teal/25"
+      >
+        <span id="filter-day-label"></span>
+        <span aria-hidden="true">×</span>
+      </button>
 
       <button
         type="button"
         id="filter-clear"
-        class="hidden cursor-pointer rounded border border-border px-2 py-1 text-fg-muted transition-colors hover:border-accent-teal hover:text-accent-teal"
+        class="hidden cursor-pointer text-fg-muted underline decoration-border transition-colors hover:text-accent-teal"
       >
         limpar filtros
       </button>
-
-      <span id="filter-count" class="ml-auto text-fg-muted">
-        mostrando {entries.length} de {entries.length} {entries.length === 1 ? 'publicação' : 'publicações'}
-      </span>
     </div>
   </section>
 
@@ -125,9 +168,10 @@ const availableMonths = Array.from(monthCounts.entries())
 
 <script>
   const categoryButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-category]'));
-  const monthSelect = document.getElementById('filter-month') as HTMLSelectElement | null;
-  const fromInput = document.getElementById('filter-from') as HTMLInputElement | null;
-  const toInput = document.getElementById('filter-to') as HTMLInputElement | null;
+  const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-year]'));
+  const monthButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-month]'));
+  const dayChip = document.getElementById('filter-day-chip') as HTMLButtonElement | null;
+  const dayChipLabel = document.getElementById('filter-day-label');
   const clearButton = document.getElementById('filter-clear') as HTMLButtonElement | null;
   const countEl = document.getElementById('filter-count');
   const emptyEl = document.getElementById('changelog-empty');
@@ -135,89 +179,107 @@ const availableMonths = Array.from(monthCounts.entries())
   const activityDayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-activity-day]'));
 
   const totalCount = entryEls.length;
-  const inactiveClasses = ['border-border', 'bg-bg', 'text-fg-muted', 'hover:border-fg-muted', 'hover:text-fg'];
-  const allActiveClasses = ['border-accent-teal/60', 'bg-accent-teal/15', 'text-accent-teal'];
+  const inactiveClasses = ['border-border', 'text-fg-muted', 'hover:border-fg-muted', 'hover:text-fg'];
+  const tealActiveClasses = ['border-accent-teal/50', 'bg-accent-teal/15', 'text-accent-teal'];
 
   const state = {
     category: '',
+    year: '',
     month: '',
-    from: '',
-    to: '',
+    day: '',
   };
 
   function readQueryParams() {
     const params = new URLSearchParams(window.location.search);
     state.category = params.get('category') ?? '';
+    state.year = params.get('year') ?? '';
     state.month = params.get('month') ?? '';
-    state.from = params.get('from') ?? '';
-    state.to = params.get('to') ?? '';
+    state.day = params.get('day') ?? '';
+    if (state.month && !state.year) {
+      state.year = state.month.slice(0, 4);
+    }
   }
 
   function syncQueryParams() {
     const params = new URLSearchParams();
     if (state.category) params.set('category', state.category);
+    if (state.year) params.set('year', state.year);
     if (state.month) params.set('month', state.month);
-    if (state.from) params.set('from', state.from);
-    if (state.to) params.set('to', state.to);
+    if (state.day) params.set('day', state.day);
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, '', nextUrl);
   }
 
-  function updateCategoryUI() {
-    for (const btn of categoryButtons) {
-      const cat = btn.dataset.filterCategory ?? '';
-      const isActive = cat === state.category;
-      btn.setAttribute('aria-pressed', String(isActive));
-
-      const activeClasses = cat
-        ? (btn.dataset.activeClasses ?? '').split(' ').filter(Boolean)
-        : allActiveClasses;
-
-      if (isActive) {
-        btn.classList.remove(...inactiveClasses);
-        btn.classList.add(...activeClasses);
-      } else {
-        btn.classList.remove(...activeClasses);
-        btn.classList.add(...inactiveClasses);
-      }
+  function setButtonState(btn: HTMLButtonElement, isActive: boolean, activeClasses: string[]) {
+    btn.setAttribute('aria-pressed', String(isActive));
+    if (isActive) {
+      btn.classList.remove(...inactiveClasses);
+      btn.classList.add(...activeClasses);
+    } else {
+      btn.classList.remove(...activeClasses);
+      btn.classList.add(...inactiveClasses);
     }
   }
 
-  function updateActivityUI() {
-    const selectedSingleDay = state.from && state.from === state.to ? state.from : '';
-    for (const cell of activityDayButtons) {
-      const day = cell.dataset.activityDay ?? '';
-      const isSelected = Boolean(selectedSingleDay && day === selectedSingleDay);
-      cell.setAttribute('aria-pressed', String(isSelected));
-      if (isSelected) {
-        cell.classList.add('ring-1', 'ring-fg');
+  function updateFilterUI() {
+    for (const btn of categoryButtons) {
+      const cat = btn.dataset.filterCategory ?? '';
+      const activeClasses = cat
+        ? (btn.dataset.activeClasses ?? '').split(' ').filter(Boolean)
+        : tealActiveClasses;
+      setButtonState(btn, cat === state.category, activeClasses);
+    }
+
+    for (const btn of yearButtons) {
+      const yr = btn.dataset.filterYear ?? '';
+      setButtonState(btn, yr === state.year, tealActiveClasses);
+    }
+
+    for (const btn of monthButtons) {
+      const m = btn.dataset.filterMonth ?? '';
+      const mYear = btn.dataset.monthYear ?? '';
+      const hideForYear = Boolean(m && state.year && mYear !== state.year);
+      btn.classList.toggle('hidden', hideForYear);
+      setButtonState(btn, m === state.month, tealActiveClasses);
+    }
+
+    if (dayChip && dayChipLabel) {
+      if (state.day) {
+        dayChipLabel.textContent = `dia: ${state.day}`;
+        dayChip.classList.remove('hidden');
+        dayChip.classList.add('inline-flex');
       } else {
-        cell.classList.remove('ring-1', 'ring-fg');
+        dayChip.classList.add('hidden');
+        dayChip.classList.remove('inline-flex');
       }
+    }
+
+    for (const cell of activityDayButtons) {
+      const cellDay = cell.dataset.activityDay ?? '';
+      const isSelected = Boolean(state.day && cellDay === state.day);
+      cell.setAttribute('aria-pressed', String(isSelected));
+      cell.classList.toggle('ring-1', isSelected);
+      cell.classList.toggle('ring-fg', isSelected);
     }
   }
 
   function applyFilters() {
-    if (monthSelect) monthSelect.value = state.month;
-    if (fromInput) fromInput.value = state.from;
-    if (toInput) toInput.value = state.to;
-
-    updateCategoryUI();
-    updateActivityUI();
+    updateFilterUI();
 
     let visibleCount = 0;
     for (const el of entryEls) {
       const cat = el.dataset.category ?? '';
       const date = el.dataset.date ?? '';
       const month = el.dataset.month ?? '';
+      const year = date.slice(0, 4);
 
       const matchesCategory = !state.category || cat === state.category;
+      const matchesYear = !state.year || year === state.year;
       const matchesMonth = !state.month || month === state.month;
-      const matchesFrom = !state.from || date >= state.from;
-      const matchesTo = !state.to || date <= state.to;
+      const matchesDay = !state.day || date === state.day;
 
-      const visible = matchesCategory && matchesMonth && matchesFrom && matchesTo;
+      const visible = matchesCategory && matchesYear && matchesMonth && matchesDay;
       el.classList.toggle('hidden', !visible);
       if (visible) visibleCount += 1;
     }
@@ -231,7 +293,7 @@ const availableMonths = Array.from(monthCounts.entries())
       emptyEl.classList.toggle('hidden', visibleCount > 0);
     }
 
-    const hasActiveFilter = Boolean(state.category || state.month || state.from || state.to);
+    const hasActiveFilter = Boolean(state.category || state.year || state.month || state.day);
     if (clearButton) {
       clearButton.classList.toggle('hidden', !hasActiveFilter);
     }
@@ -247,48 +309,55 @@ const availableMonths = Array.from(monthCounts.entries())
     });
   }
 
-  monthSelect?.addEventListener('change', () => {
-    state.month = monthSelect.value;
-    if (state.month) {
-      state.from = '';
-      state.to = '';
-    }
-    applyFilters();
-  });
-
-  fromInput?.addEventListener('change', () => {
-    state.from = fromInput.value;
-    if (state.from) state.month = '';
-    applyFilters();
-  });
-
-  toInput?.addEventListener('change', () => {
-    state.to = toInput.value;
-    if (state.to) state.month = '';
-    applyFilters();
-  });
-
-  for (const cell of activityDayButtons) {
-    cell.addEventListener('click', () => {
-      const day = cell.dataset.activityDay ?? '';
-      if (!day) return;
-      if (state.from === day && state.to === day) {
-        state.from = '';
-        state.to = '';
-      } else {
+  for (const btn of yearButtons) {
+    btn.addEventListener('click', () => {
+      const clicked = btn.dataset.filterYear ?? '';
+      state.year = state.year === clicked ? '' : clicked;
+      state.day = '';
+      if (state.month && (!state.year || !state.month.startsWith(state.year))) {
         state.month = '';
-        state.from = day;
-        state.to = day;
       }
       applyFilters();
     });
   }
 
+  for (const btn of monthButtons) {
+    btn.addEventListener('click', () => {
+      const clicked = btn.dataset.filterMonth ?? '';
+      state.month = state.month === clicked ? '' : clicked;
+      state.day = '';
+      if (state.month) {
+        state.year = state.month.slice(0, 4);
+      }
+      applyFilters();
+    });
+  }
+
+  for (const cell of activityDayButtons) {
+    cell.addEventListener('click', () => {
+      const clickedDay = cell.dataset.activityDay ?? '';
+      if (!clickedDay) return;
+      if (state.day === clickedDay) {
+        state.day = '';
+      } else {
+        state.day = clickedDay;
+        state.year = '';
+        state.month = '';
+      }
+      applyFilters();
+    });
+  }
+
+  dayChip?.addEventListener('click', () => {
+    state.day = '';
+    applyFilters();
+  });
+
   clearButton?.addEventListener('click', () => {
     state.category = '';
+    state.year = '';
     state.month = '';
-    state.from = '';
-    state.to = '';
+    state.day = '';
     applyFilters();
   });
 
