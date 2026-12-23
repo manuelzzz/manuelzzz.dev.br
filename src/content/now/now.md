@@ -1,7 +1,7 @@
 ---
-updatedAt: 2026-09-11
+updatedAt: 2026-12-23
 currently:
-  - "Desenvolvedor Front-End (Mobile + Web) na BiON (Embrapii): mobile em React Native/Expo e dashboard web em React, num produto de saúde com IA que ajuda médicos a triar e priorizar pacientes com doenças autoimunes."
+  - "Trabalhando nos meus projetos open-source e ativamente procurando novas oportunidades."
   - "Mantendo o VersionGate (serviço open-source de políticas de atualização de apps) e o The Cheat Sheet (guias de referência colaborativos), além deste site."
 learning:
   - "Internals do Dart/Flutter — entendendo melhor o compilador e o framework por trás do que já uso no dia a dia."
